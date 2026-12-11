@@ -70,7 +70,6 @@ const ROLES: RoleEntry[] = [
     ],
   },
   {
-<<<<<<< HEAD
     id: 'hod',
     label: 'HOD',
     summary: 'Departmental oversight in the approval chain.',
@@ -81,17 +80,15 @@ const ROLES: RoleEntry[] = [
     ],
   },
   {
-    id: 'vice_chancellor',
+    id: 'director',
     label: 'Director',
-    summary: 'Institute-wide visibility.',
+    summary: 'Institute-wide visibility and operational oversight.',
     points: [
       'Review all leave applications',
       'Read reports across the institute',
     ],
   },
   {
-=======
->>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
     id: 'guard',
     label: 'Security Guard',
     summary: 'The last checkpoint — where the pass meets the gate.',

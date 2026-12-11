@@ -48,11 +48,7 @@ const ROLE_LABELS: Record<string, string> = {
   warden:          'Warden',
   chief_warden:    'Chief Warden',
   hod:             'HOD',
-<<<<<<< HEAD
-  vice_chancellor: 'director',
-=======
   director:        'Director',
->>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
   admin:           'Admin',
 };
 

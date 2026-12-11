@@ -25,12 +25,8 @@ const DEMO_CREDENTIALS: Record<string, { email: string; password: string; label:
   parent:           { email: 'parent@demo.edu',      password: 'Demo@123', label: 'Parent' },
   warden:           { email: 'warden@demo.edu',      password: 'Demo@123', label: 'Warden' },
   chief_warden:     { email: 'chiefwarden@demo.edu', password: 'Demo@123', label: 'Chief Warden' },
-<<<<<<< HEAD
   hod:              { email: 'hod@demo.edu',         password: 'Demo@123', label: 'HOD' },
-  Director:  { email: 'vc@demo.edu',          password: 'Demo@123', label: 'Director' },
-=======
   director:         { email: 'vc@demo.edu',          password: 'Demo@123', label: 'Director' },
->>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
   guard:            { email: 'guard@demo.edu',       password: 'Demo@123', label: 'Gate Guard' },
   admin:            { email: 'admin@demo.edu',       password: 'Demo@123', label: 'Administrator' },
 };
@@ -41,12 +37,8 @@ const ROLE_OPTIONS: { id: string; label: string; desc: string; icon: string }[] 
   { id: 'parent',          label: 'Parent',           desc: 'Review and respond to leave requests.',            icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 3a4 4 0 110 8 4 4 0 010-8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75' },
   { id: 'warden',          label: 'Warden',           desc: 'Review assigned hostel leave requests.',           icon: 'M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1' },
   { id: 'chief_warden',    label: 'Chief Warden',     desc: 'Oversee hostels, staff and escalated approvals.',  icon: 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4zM9 12l2 2 4-4' },
-<<<<<<< HEAD
   { id: 'hod',             label: 'HOD',              desc: 'Approve departmental leave requests.',             icon: 'M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2' },
-  { id: 'Director',        label: 'Director',         desc: 'Institute-wide leave oversight and reports.',      icon: 'M3 22h18M6 22V10m12 12V10M3 10l9-7 9 7H3zM10 14h4m-4 4h4' },
-=======
   { id: 'director',        label: 'Director',         desc: 'Oversee institutional operations, hostels and administration.', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z' },
->>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
   { id: 'guard',           label: 'Gate Guard',       desc: 'Verify QR passes at the gate.',                    icon: 'M4 7V4h3M20 7V4h-3M4 17v3h3m13-3v3h-3M7 12h10' },
   { id: 'admin',           label: 'Administrator',    desc: 'Manage students, staff, hostels and records.',     icon: 'M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6M9 8h6m2 8h6' },
 ];

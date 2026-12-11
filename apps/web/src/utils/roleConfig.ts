@@ -11,11 +11,7 @@ export const UserRole = {
   WARDEN: 'warden',
   CHIEF_WARDEN: 'chief_warden',
   HOD: 'hod',
-<<<<<<< HEAD
-  VICE_CHANCELLOR: 'director',
-=======
   DIRECTOR: 'director',
->>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
   GUARD: 'guard',
   ADMIN: 'admin',
 } as const;
@@ -168,47 +164,6 @@ const roleConfigs: Partial<Record<UserRole, RoleConfig>> = {
     dashboardPath: '/chief-warden/dashboard',
     basePath: '/chief-warden',
     accent: '#0891b2',
-<<<<<<< HEAD
-    navItems: [
-      { label: 'Dashboard',      path: '/chief-warden/dashboard', icon: ICONS.dashboard },
-      { label: 'Approvals',      path: '/chief-warden/approvals', icon: ICONS.approvals },
-      { label: 'All Leaves',     path: '/chief-warden/leaves',    icon: ICONS.leaves },
-      { label: 'Students',       path: '/chief-warden/students',  icon: ICONS.students },
-      { label: 'Manage Hostels', path: '/chief-warden/manage',    icon: ICONS.hostelManage },
-      { label: 'Reports',        path: '/chief-warden/reports',   icon: ICONS.reports },
-      { label: 'Notifications',  path: '/chief-warden/notifications', icon: ICONS.notifications },
-      { label: 'Profile',        path: '/chief-warden/profile',   icon: ICONS.profile },
-    ],
-  },
-
-  [UserRole.HOD]: {
-    label: 'HOD',
-    dashboardPath: '/hod/dashboard',
-    basePath: '/hod',
-    accent: '#059669',
-    navItems: [
-      { label: 'Dashboard', path: '/hod/dashboard', icon: ICONS.dashboard },
-      { label: 'Approvals', path: '/hod/approvals', icon: ICONS.approvals },
-      { label: 'All Leaves', path: '/hod/leaves', icon: ICONS.leaves },
-      { label: 'Students', path: '/hod/students', icon: ICONS.students },
-      { label: 'Reports', path: '/hod/reports', icon: ICONS.reports },
-      { label: 'Notifications', path: '/hod/notifications', icon: ICONS.notifications },
-      { label: 'Profile', path: '/hod/profile', icon: ICONS.profile },
-    ],
-  },
-
-  [UserRole.VICE_CHANCELLOR]: {
-    label: 'Director',
-    dashboardPath: '/vc/dashboard',
-    basePath: '/vc',
-    accent: '#d97706',
-    navItems: [
-      { label: 'Dashboard', path: '/vc/dashboard', icon: ICONS.dashboard },
-      { label: 'All Leaves', path: '/vc/leaves', icon: ICONS.leaves },
-      { label: 'Reports', path: '/vc/reports', icon: ICONS.reports },
-      { label: 'Notifications', path: '/vc/notifications', icon: ICONS.notifications },
-      { label: 'Profile', path: '/vc/profile', icon: ICONS.profile },
-=======
     navGroups: [
       group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/chief-warden/dashboard', icon: ICONS.dashboard, end: true }]),
       group('student-management', 'Student Management', ICONS.students, [
@@ -236,7 +191,24 @@ const roleConfigs: Partial<Record<UserRole, RoleConfig>> = {
       ]),
       group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/chief-warden/notifications', icon: ICONS.notifications }]),
       group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/chief-warden/profile', icon: ICONS.profile }]),
->>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
+    ],
+  },
+
+  [UserRole.HOD]: {
+    label: 'HOD',
+    dashboardPath: '/hod/dashboard',
+    basePath: '/hod',
+    accent: '#059669',
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/hod/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('leave-management', 'Leave Management', ICONS.leaves, [
+        { label: 'Approvals', path: '/hod/approvals', icon: ICONS.approvals },
+        { label: 'All Leaves', path: '/hod/leaves', icon: ICONS.leaves },
+      ]),
+      group('student-management', 'Student Management', ICONS.students, [{ label: 'Students', path: '/hod/students', icon: ICONS.students }]),
+      group('reports', 'Reports & Insights', ICONS.reports, [{ label: 'Reports', path: '/hod/reports', icon: ICONS.reports }]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/hod/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/hod/profile', icon: ICONS.profile }]),
     ],
   },
 
