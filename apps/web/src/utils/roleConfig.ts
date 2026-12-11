@@ -194,6 +194,24 @@ const roleConfigs: Partial<Record<UserRole, RoleConfig>> = {
     ],
   },
 
+  [UserRole.HOD]: {
+    label: 'HOD',
+    dashboardPath: '/hod/dashboard',
+    basePath: '/hod',
+    accent: '#059669',
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/hod/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('leave-management', 'Leave Management', ICONS.leaves, [
+        { label: 'Approvals', path: '/hod/approvals', icon: ICONS.approvals },
+        { label: 'All Leaves', path: '/hod/leaves', icon: ICONS.leaves },
+      ]),
+      group('student-management', 'Student Management', ICONS.students, [{ label: 'Students', path: '/hod/students', icon: ICONS.students }]),
+      group('reports', 'Reports & Insights', ICONS.reports, [{ label: 'Reports', path: '/hod/reports', icon: ICONS.reports }]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/hod/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/hod/profile', icon: ICONS.profile }]),
+    ],
+  },
+
   [UserRole.GUARD]: {
     label: 'Guard',
     dashboardPath: '/guard/dashboard',

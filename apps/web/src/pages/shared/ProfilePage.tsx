@@ -25,13 +25,20 @@ export function ProfilePage() {
       showError('New passwords do not match.');
       return;
     }
-    if (newPassword.length < 6) {
-      showError('Password must be at least 6 characters.');
+    if (currentPassword === newPassword) {
+      showError('New password must be different from current password.');
+      return;
+    }
+    if (
+      newPassword.length < 8 ||
+      !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/.test(newPassword)
+    ) {
+      showError('Password must be at least 8 characters and include uppercase and lowercase letters, a number, and a special character (@$!%*?&).');
       return;
     }
     setSaving(true);
     try {
-      await api.put('/auth/change-password', { currentPassword, newPassword });
+      await api.post('/auth/change-password', { currentPassword, newPassword, confirmPassword });
       success('Password changed successfully.');
       setCurrentPassword('');
       setNewPassword('');
@@ -131,7 +138,7 @@ export function ProfilePage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete="new-password"
               />
             </div>

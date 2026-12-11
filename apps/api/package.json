@@ -5,6 +5,7 @@
   "description": "Hostel Leave Management System - Backend API",
   "main": "./dist/server.js",
   "scripts": {
+    "predev": "npm run build -w @hostel/shared-types && npm run build -w @hostel/shared-utils",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",

@@ -303,7 +303,7 @@
 .hp-hero__title {
   font-family: var(--hp-display);
   font-weight: 500;
-  font-size: clamp(2.6rem, 6vw, 4.9rem);
+  font-size: clamp(2rem, 4vw, 3.9rem);
   line-height: 1.02;
   letter-spacing: -0.015em;
   margin: 0 0 1.75rem;
