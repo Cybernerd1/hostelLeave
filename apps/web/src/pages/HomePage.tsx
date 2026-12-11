@@ -81,7 +81,7 @@ const ROLES: RoleEntry[] = [
   },
   {
     id: 'vice_chancellor',
-    label: 'Vice Chancellor',
+    label: 'Director',
     summary: 'Institute-wide visibility.',
     points: [
       'Review all leave applications',
@@ -175,7 +175,7 @@ function Nav() {
         <Link to="/" className="hp-brand" onClick={close} aria-label="Hostel Leave Portal — home">
           <img src="/images/campus/akgec-logo.png" alt="AKGEC logo" className="hp-brand__mark" width="34" height="34" />
           <span className="hp-brand__text">
-            <strong>Hostel Leave Portal</strong>
+            <strong> Online Hostel Leave Portal</strong>
             <span>Ajay Kumar Garg Engineering College</span>
           </span>
         </Link>
@@ -217,16 +217,16 @@ function Hero() {
     <section className="hp-hero" aria-label="Introduction">
       <div className="hp-hero__grid">
         <div className="hp-hero__copy">
-          <Eyebrow>AKGEC · Hostel Services</Eyebrow>
+         <Eyebrow>Hostel Leave, Simplified</Eyebrow>
           <h1 className="hp-hero__title">
-            Your hostel life.
+            Leave Management, Made Simple.
             <br />
-            <em>A little less paperwork.</em>
+            <em>From request to approval — completely online.
+
+</em>
           </h1>
           <p className="hp-hero__lede">
-            The leave register moves online. Students submit requests, parents
-            respond, and the college approves — in order, on record, without a
-            single trip to the warden&rsquo;s desk.
+            Apply for leave, track approval status, receive notifications, and access your leave history without the paperwork.
           </p>
           <div className="hp-hero__actions">
             <Link to="/login" className="hp-btn hp-btn--ink">Access the portal<ArrowRight /></Link>
@@ -462,7 +462,7 @@ function Preview() {
             </div>
             <div>
               <span className="hp-preview__label">Duration</span>
-              <span className="hp-preview__value">Fri — Mon</span>
+              <span className="hp-preview__value"> Mon-Fri </span>
             </div>
             <div>
               <span className="hp-preview__label">Status</span>

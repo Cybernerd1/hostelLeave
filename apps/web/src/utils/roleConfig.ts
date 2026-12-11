@@ -11,7 +11,7 @@ export const UserRole = {
   WARDEN: 'warden',
   CHIEF_WARDEN: 'chief_warden',
   HOD: 'hod',
-  VICE_CHANCELLOR: 'vice_chancellor',
+  VICE_CHANCELLOR: 'director',
   GUARD: 'guard',
   ADMIN: 'admin',
 } as const;
@@ -149,7 +149,7 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
   },
 
   [UserRole.VICE_CHANCELLOR]: {
-    label: 'Vice Chancellor',
+    label: 'Director',
     dashboardPath: '/vc/dashboard',
     basePath: '/vc',
     accent: '#d97706',
