@@ -13,8 +13,7 @@ const router = Router();
 
 const allowedRoles = [
   UserRole.ADMIN,
-  UserRole.VICE_CHANCELLOR,
-  UserRole.HOD,
+  UserRole.DIRECTOR,
   UserRole.WARDEN,
   UserRole.CHIEF_WARDEN,
 ];

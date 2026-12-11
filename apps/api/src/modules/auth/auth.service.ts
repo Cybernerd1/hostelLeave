@@ -6,7 +6,7 @@
  */
 
 
-import type { UserRole } from '@hostel/shared-types';
+import { UserRole, type UserRole as UserRoleType } from '@hostel/shared-types';
 
 import { User, type IUserDocument } from '../../models/user.model';
 import { Student } from '../../models/student.model';
@@ -64,7 +64,7 @@ export class AuthService {
     const payload: JWTPayload = {
       userId: user._id.toString(),
       email: user.email,
-      role: user.role as UserRole,
+      role: user.role as UserRoleType,
     };
 
     const accessToken = generateAccessToken(payload);
@@ -143,7 +143,7 @@ export class AuthService {
     const payload: JWTPayload = {
       userId: user._id.toString(),
       email: user.email,
-      role: user.role as UserRole,
+      role: user.role as UserRoleType,
     };
 
     const newAccessToken = generateAccessToken(payload);
@@ -249,7 +249,7 @@ export class AuthService {
           .populate('departmentId', 'name code')
           .populate('courseId', 'name code')
           .populate('hostelId', 'name type')
-          .populate('roomId', 'roomNumber floor type')
+          .populate('roomId', 'roomNumber floor type capacity')
           .lean();
         return student as Record<string, unknown> | null;
       }

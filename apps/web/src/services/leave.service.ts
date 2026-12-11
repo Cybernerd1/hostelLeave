@@ -5,6 +5,7 @@
  */
 
 import api from './api';
+import { academicHolidayApi, type LeaveClassification } from './academicHoliday.service';
 
 /**
  * Matches the populated LeaveApproval document returned by GET /leaves/:id
@@ -46,6 +47,7 @@ export interface LeaveRequest {
   toDate: string;
   reason: string;
   destination: string;
+  attendance?: number;
   status: string;
   documents?: string[];
   approvals?: LeaveApprovalEntry[];
@@ -53,12 +55,16 @@ export interface LeaveRequest {
   entryTime?: string;
   createdAt: string;
   updatedAt: string;
+  currentApprovalStage?: string;
 }
 
 
 export const leaveApi = {
   getById: async (id: string): Promise<LeaveRequest> => {
-    const response = await api.get<{ success: boolean; data: LeaveRequest }>(`/leaves/${id}`);
+    const response = await api.get<{ success: boolean; data: LeaveRequest | null }>(`/leaves/${id}`);
+    if (!response.data.data) {
+      throw new Error('Leave request not found');
+    }
     return response.data.data;
   },
 
@@ -122,5 +128,12 @@ export const leaveApi = {
       total: number; pending: number; approved: number; rejected: number; active: number;
     };
   },
-};
 
+  /**
+   * Classify the days of a leave request against the academic calendar.
+   * Returns a day-wise breakdown (working / holiday / weekend / vacation).
+   */
+  classifyDates: async (fromDate: string, toDate: string): Promise<LeaveClassification> => {
+    return academicHolidayApi.classify(fromDate, toDate);
+  },
+};

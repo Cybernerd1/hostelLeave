@@ -6,7 +6,7 @@
 
 import type { Request, Response, NextFunction } from 'express';
 
-import type { UserRole } from '@hostel/shared-types';
+import { UserRole, type UserRole as UserRoleType } from '@hostel/shared-types';
 
 import { AppError } from '../utils/AppError';
 import { verifyAccessToken, extractTokenFromHeader } from '../utils/token.util';
@@ -19,7 +19,7 @@ declare global {
       user?: {
         userId: string;
         email: string;
-        role: UserRole;
+        role: UserRoleType;
       };
     }
   }
@@ -59,7 +59,7 @@ export async function authenticate(
     req.user = {
       userId: user._id.toString(),
       email: user.email,
-      role: user.role as UserRole,
+      role: user.role as UserRoleType,
     };
 
     next();
@@ -88,7 +88,7 @@ export async function optionalAuth(
         req.user = {
           userId: user._id.toString(),
           email: user.email,
-          role: user.role as UserRole,
+          role: user.role as UserRoleType,
         };
       }
     }

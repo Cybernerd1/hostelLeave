@@ -6,9 +6,14 @@ import type { Request, Response } from 'express';
 
 import { asyncHandler } from '../../middleware/asyncHandler';
 import { leaveService } from './leave.service';
-import { sendSuccess, sendPaginated, sendCreated } from '../../utils/response.util';
+import { sendSuccess, sendPaginated, sendCreated, sendError } from '../../utils/response.util';
 import { pdfService } from '../pdf/pdf.service';
 import { cloudinaryService } from '../../utils/cloudinary.service';
+import { UserRole } from '@hostel/shared-types';
+import { Hostel } from '../../models/hostel.model';
+import { Department } from '../../models/department.model';
+import { Student } from '../../models/student.model';
+
 
 /** POST /api/v1/leaves - Apply for leave */
 export const applyLeave = asyncHandler(async (req: Request, res: Response) => {
@@ -46,14 +51,16 @@ export const cancelLeave = asyncHandler(async (req: Request, res: Response) => {
 /** GET /api/v1/leaves/:id - Get leave details */
 export const getLeaveById = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
+  const { userId, role } = req.user!;
 
-  const leaveRequest = await leaveService.getLeaveById(id);
+  const leaveRequest = await leaveService.getLeaveById(id, { userId, role });
 
   if (!leaveRequest) {
-    return sendSuccess(res, null, 'Leave request not found');
+    sendError(res, 'Leave request not found', 404, 'NOT_FOUND');
+    return;
   }
 
-  sendSuccess(res, leaveRequest, 'Leave details retrieved');
+  return sendSuccess(res, leaveRequest, 'Leave details retrieved');
 });
 
 /** GET /api/v1/leaves/public/:leaveId - Public leave info for guard QR verification (no auth) */
@@ -61,7 +68,7 @@ export const getPublicLeaveInfo = asyncHandler(async (req: Request, res: Respons
   const { leaveId } = req.params;
 
   // Look up by leaveId (human-readable) string OR by MongoDB _id
-  const { LeaveRequest } = await import('../../models/leaveRequest.model');
+  const { LeaveRequest } = await import('../../models/leaveRequest.model.js');
   const leaveRequest = await LeaveRequest.findOne(
     leaveId.match(/^[a-f\d]{24}$/i) ? { _id: leaveId } : { leaveId },
   )
@@ -94,6 +101,7 @@ export const getPublicLeaveInfo = asyncHandler(async (req: Request, res: Respons
     fromDate: leaveRequest.fromDate,
     toDate: leaveRequest.toDate,
     destination: leaveRequest.destination,
+    attendance: leaveRequest.attendance,
     reason: leaveRequest.reason,
     exitTime: leaveRequest.exitTime,
     entryTime: leaveRequest.entryTime,
@@ -104,7 +112,7 @@ export const getPublicLeaveInfo = asyncHandler(async (req: Request, res: Respons
     approvals: leaveRequest.approvals as any,
   };
 
-  sendSuccess(res, publicData, 'Leave details retrieved');
+  return sendSuccess(res, publicData, 'Leave details retrieved');
 });
 
 /** GET /api/v1/leaves/my - Get student's own leaves */
@@ -137,7 +145,7 @@ export const getPendingLeaves = asyncHandler(async (req: Request, res: Response)
   sendPaginated(res, result.data, result.pagination, 'Pending leaves retrieved');
 });
 
-/** GET /api/v1/leaves - Get all leaves (Admin/VC) */
+/** GET /api/v1/leaves - Get all leaves (Admin/VC), scoped by role */
 export const getAllLeaves = asyncHandler(async (req: Request, res: Response) => {
   const result = await leaveService.getAllLeaves({
     page: Number(req.query.page || 1),
@@ -151,50 +159,109 @@ export const getAllLeaves = asyncHandler(async (req: Request, res: Response) => 
     departmentId: req.query.departmentId as string,
     sortBy: req.query.sortBy as string,
     sortOrder: req.query.sortOrder as string,
-  });
+  }, req.user ? { userId: req.user.userId, role: req.user.role } : undefined);
 
   sendPaginated(res, result.data, result.pagination, 'Leaves retrieved');
 });
 
-/** GET /api/v1/leaves/stats - Get leave statistics (role-scoped) */
-export const getLeaveStats = asyncHandler(async (req: Request, res: Response) => {
+/** GET /api/v1/leaves/history/student/:studentId - Get a specific student's leave history (for profile view) */
+export const getStudentLeaveHistory = asyncHandler(async (req: Request, res: Response) => {
+  const { studentId } = req.params;
   const { userId, role } = req.user!;
-  let filter: Record<string, unknown> = {};
+  const { page = 1, limit = 10, status } = req.query;
 
-  if (role === 'warden') {
-    const { Hostel } = await import('../../models/hostel.model');
-    const { Student } = await import('../../models/student.model');
-    const hostel = await Hostel.findOne({ wardenId: userId });
-    if (hostel) {
-      const studentIds = await Student.find({ hostelId: hostel._id }).distinct('_id');
-      filter = { studentId: { $in: studentIds } };
-    }
-  } else if (role === 'chief_warden') {
-    const { Hostel } = await import('../../models/hostel.model');
-    const { Student } = await import('../../models/student.model');
-    const hostel = await Hostel.findOne({ chiefWardenId: userId });
-    if (hostel) {
-      const studentIds = await Student.find({ hostelId: hostel._id }).distinct('_id');
-      filter = { studentId: { $in: studentIds } };
-    }
-  } else if (role === 'hod') {
-    const { Department } = await import('../../models/department.model');
-    const { Student } = await import('../../models/student.model');
-    const dept = await Department.findOne({ hodId: userId });
-    if (dept) {
-      const studentIds = await Student.find({ departmentId: dept._id }).distinct('_id');
-      filter = { studentId: { $in: studentIds } };
-    }
+  // Authorize: Only reviewers (Warden, Chief Warden, Admin) and Parents can access student leave history
+  if (![UserRole.WARDEN, UserRole.CHIEF_WARDEN, UserRole.ADMIN, UserRole.PARENT].includes(role)) {
+    return sendError(res, 'You do not have permission to view student leave history', 403, 'FORBIDDEN');
   }
 
-  const stats = await leaveService.getLeaveStats(filter);
+  const result = await leaveService.getStudentLeaveHistory(studentId, role, {
+    page: Number(page),
+    limit: Number(limit),
+    status: status as string,
+    actorUserId: userId,
+    actorRole: role,
+  });
 
-  sendSuccess(res, stats, 'Leave statistics retrieved');
+  sendPaginated(res, result.data, result.pagination, 'Student leave history retrieved');
 });
+
+/** GET /api/v1/leaves/stats - Get role-scoped leave statistics */
+export const getLeaveStats = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { userId, role } = req.user!;
+
+    let filter: Record<string, unknown>;
+
+    switch (role) {
+      case UserRole.ADMIN:
+      case UserRole.DIRECTOR:
+        // Institution-wide statistics.
+        filter = {};
+        break;
+
+      case UserRole.WARDEN: {
+        // A warden may manage multiple hostels: include every assigned hostel.
+        const hostels = await Hostel.find({ wardenId: userId }).select('_id').lean();
+        const hostelIds = hostels.map((hostel) => hostel._id);
+        const studentIds = hostelIds.length
+          ? await Student.find({ hostelId: { $in: hostelIds } }).distinct('_id')
+          : [];
+
+        filter = { studentId: { $in: studentIds } };
+        break;
+      }
+
+      case UserRole.CHIEF_WARDEN:
+        // The chief warden oversees the whole institution.
+        filter = {};
+        break;
+
+      case UserRole.HOD: {
+        const department = await Department.findOne({
+          hodId: userId,
+        });
+
+        if (!department) {
+          filter = { studentId: { $in: [] } };
+          break;
+        }
+
+        const studentIds = await Student.find({
+          departmentId: department._id,
+        }).distinct('_id');
+
+        filter = { studentId: { $in: studentIds } };
+        break;
+      }
+
+      default:
+        return res.status(403).json({
+          success: false,
+          message: `Role "${role}" is not permitted to view leave statistics`,
+        });
+    }
+
+    const stats = await leaveService.getLeaveStats(filter);
+
+    return sendSuccess(
+      res,
+      stats,
+      'Leave statistics retrieved',
+    );
+  },
+);
+
+
 
 /** GET /api/v1/leaves/:id/pdf - Download approved leave pass as PDF */
 export const downloadLeavePDF = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
+  const { userId, role } = req.user!;
+
+  // Authorize before generating: students/parents may only download their own
+  // approved pass, wardens only for their hostels, staff institution-wide.
+  await leaveService.assertCanViewLeave(id, { userId, role });
 
   const pdfDoc = await pdfService.generateLeavePDF(id);
 

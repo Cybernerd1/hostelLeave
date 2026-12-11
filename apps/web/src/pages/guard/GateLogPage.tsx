@@ -4,18 +4,20 @@
 import { useState, useEffect } from 'react';
 import api from '@/services/api';
 import { Card } from '@/components/ui/Card';
+import { useFeedback } from '@/components/ui/FeedbackProvider';
 import '../shared/ApprovalsPage.css';
 import './GuardPages.css';
 
 interface GateLogEntry {
   _id: string;
-  leaveId: { _id?: string; leaveId?: string; studentId?: { name: string; rollNumber: string } };
-  action: 'exit' | 'return';
+  leaveRequestId: { _id?: string; leaveId?: string; studentId?: { name: string; rollNumber: string } };
+  action: 'exit' | 'entry';
   timestamp: string;
   guardId: { name: string };
 }
 
 export function GateLogPage() {
+  const { error: showError } = useFeedback();
   const [logs, setLogs] = useState<GateLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -60,14 +62,14 @@ export function GateLogPage() {
               </thead>
               <tbody>
                 {logs.map((l) => {
-                  const leaveIdStr = typeof l.leaveId === 'object' ? l.leaveId?._id || l.leaveId?.leaveId : l.leaveId;
-                  const displayLeaveId = typeof l.leaveId === 'object' ? l.leaveId?.leaveId : l.leaveId;
+                  const leaveIdStr = typeof l.leaveRequestId === 'object' ? l.leaveRequestId?._id || l.leaveRequestId?.leaveId : l.leaveRequestId;
+                  const displayLeaveId = typeof l.leaveRequestId === 'object' ? l.leaveRequestId?.leaveId : l.leaveRequestId;
                   return (
                     <tr key={l._id}>
                       <td className="cell-secondary">{formatDate(l.timestamp)}</td>
                       <td>
-                        <div className="cell-primary">{typeof l.leaveId === 'object' ? l.leaveId?.studentId?.name : '—'}</div>
-                        <div className="cell-secondary">{typeof l.leaveId === 'object' ? l.leaveId?.studentId?.rollNumber : ''}</div>
+                        <div className="cell-primary">{typeof l.leaveRequestId === 'object' ? l.leaveRequestId?.studentId?.name : '—'}</div>
+                        <div className="cell-secondary">{typeof l.leaveRequestId === 'object' ? l.leaveRequestId?.studentId?.rollNumber : ''}</div>
                       </td>
                       <td><code className="leave-id">{displayLeaveId || '—'}</code></td>
                       <td>
@@ -95,7 +97,7 @@ export function GateLogPage() {
                               document.body.removeChild(a);
                               URL.revokeObjectURL(url);
                             } catch {
-                              alert('Could not download PDF pass.');
+                               showError('Could not download PDF pass.');
                             }
                           }}
                         >

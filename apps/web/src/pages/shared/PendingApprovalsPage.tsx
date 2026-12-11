@@ -3,11 +3,13 @@
  * Used by Parent, Warden, Chief Warden, HOD
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { leaveApi, type LeaveRequest } from '@/services/leave.service';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/Card';
+import { useFeedback } from '@/components/ui/FeedbackProvider';
+import { StudentProfileDrawer } from '@/components/StudentProfileDrawer/StudentProfileDrawer';
 import { getRoleConfig } from '@/utils/roleConfig';
 import './ApprovalsPage.css';
 
@@ -27,24 +29,25 @@ export function PendingApprovalsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const basePath = user ? getRoleConfig(user.role).basePath : '';
+  const { error: showError, success } = useFeedback();
 
   const [leaves, setLeaves] = useState<LeaveRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   // Approval modal state
   const [modal, setModal] = useState<{ leaveId: string; action: 'approve' | 'reject' } | null>(null);
   const [remarks, setRemarks] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [showStudentProfile, setShowStudentProfile] = useState<string | null>(null);
+  const processingRef = useRef(false);
 
   const fetchPending = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const data = await leaveApi.getPending();
       setLeaves(data);
     } catch {
-      setError('Failed to load pending approvals.');
+      showError('Failed to load pending approvals.');
     } finally {
       setLoading(false);
     }
@@ -60,16 +63,25 @@ export function PendingApprovalsPage() {
   const closeModal = () => { setModal(null); setRemarks(''); };
 
   const handleConfirm = async () => {
-    if (!modal) return;
+    if (!modal || processingRef.current) return;
+    processingRef.current = true;
     setProcessing(true);
     try {
       await leaveApi.processApproval(modal.leaveId, modal.action, remarks);
       await fetchPending();
+      success(`Leave ${modal.action === 'approve' ? 'approved' : 'rejected'} successfully.`);
       closeModal();
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'Action failed.');
+      const message = e.response?.data?.message || 'Action failed.';
+      // Refresh after a stale action so a request processed in another tab or
+      // by another approver is removed from this pending list.
+      if (message.includes('not pending approval')) {
+        await fetchPending();
+      }
+      showError(message);
     } finally {
+      processingRef.current = false;
       setProcessing(false);
     }
   };
@@ -89,8 +101,6 @@ export function PendingApprovalsPage() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15"/></svg>
         </button>
       </div>
-
-      {error && <div className="error-banner">{error}</div>}
 
       <Card variant="default" padding="none">
         {loading ? (
@@ -117,7 +127,13 @@ export function PendingApprovalsPage() {
                 {leaves.map((leave) => (
                   <tr key={leave._id}>
                     <td>
-                      <div className="cell-primary">{leave.studentId?.name ?? '—'}</div>
+                      <button
+                        className="approvals-page__student-name-btn"
+                        onClick={() => setShowStudentProfile(leave.studentId?._id || null)}
+                        title="View student profile"
+                      >
+                        <div className="cell-primary">{leave.studentId?.name ?? '—'}</div>
+                      </button>
                       <div className="cell-secondary">{leave.studentId?.rollNumber}</div>
                     </td>
                     <td><span className="leave-type-badge">{leave.leaveType}</span></td>
@@ -184,6 +200,13 @@ export function PendingApprovalsPage() {
           </div>
         </div>
       )}
+
+      {/* ── Student Profile Drawer ────────────────────────────── */}
+      <StudentProfileDrawer
+        studentId={showStudentProfile || ''}
+        isOpen={!!showStudentProfile}
+        onClose={() => setShowStudentProfile(null)}
+      />
     </div>
   );
 }

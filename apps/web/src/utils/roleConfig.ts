@@ -11,7 +11,11 @@ export const UserRole = {
   WARDEN: 'warden',
   CHIEF_WARDEN: 'chief_warden',
   HOD: 'hod',
+<<<<<<< HEAD
   VICE_CHANCELLOR: 'director',
+=======
+  DIRECTOR: 'director',
+>>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
   GUARD: 'guard',
   ADMIN: 'admin',
 } as const;
@@ -22,6 +26,15 @@ export interface NavItem {
   label: string;
   path: string;
   icon: string; // SVG path data
+  end?: boolean;
+  matchPaths?: string[];
+}
+
+export interface NavGroup {
+  id: string;
+  label: string;
+  icon: string;
+  items: NavItem[];
 }
 
 export interface RoleConfig {
@@ -29,7 +42,7 @@ export interface RoleConfig {
   dashboardPath: string;
   basePath: string;
   accent: string;
-  navItems: NavItem[];
+  navGroups: NavGroup[];
 }
 
 // ─── SVG Icon Paths (24x24 viewBox) ────────────────────────────────
@@ -68,25 +81,40 @@ const ICONS = {
     'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
   auditLogs:
     'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
+  presence:
+    'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  studentPresence:
+    'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
   assignParent:
     'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z',
   hostelManage:
     'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
+  applications:
+    'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+  registrationForms:
+    'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+  calendar:
+    'M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
 };
 
 
-const roleConfigs: Record<UserRole, RoleConfig> = {
+const group = (id: string, label: string, icon: string, items: NavItem[]): NavGroup => ({ id, label, icon, items });
+
+const roleConfigs: Partial<Record<UserRole, RoleConfig>> = {
   [UserRole.STUDENT]: {
     label: 'Student',
     dashboardPath: '/student/dashboard',
     basePath: '/student',
     accent: '#6366f1',
-    navItems: [
-      { label: 'Dashboard', path: '/student/dashboard', icon: ICONS.dashboard },
-      { label: 'My Leaves', path: '/student/leaves', icon: ICONS.leaves },
-      { label: 'Apply Leave', path: '/student/leaves/new', icon: ICONS.addLeave },
-      { label: 'Notifications', path: '/student/notifications', icon: ICONS.notifications },
-      { label: 'Profile', path: '/student/profile', icon: ICONS.profile },
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'My Dashboard', path: '/student/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('leave-management', 'Leave Management', ICONS.leaves, [
+        { label: 'Apply for Leave', path: '/student/leaves/new', icon: ICONS.addLeave },
+        { label: 'My Leave Requests', path: '/student/leaves', icon: ICONS.leaves, end: true },
+      ]),
+      group('academic-calendar', 'Academic Calendar', ICONS.calendar, [{ label: 'Academic Holidays', path: '/student/holidays', icon: ICONS.calendar }]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/student/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'My Profile', path: '/student/profile', icon: ICONS.profile }]),
     ],
   },
   [UserRole.PARENT]: {
@@ -94,10 +122,12 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
     dashboardPath: '/parent/dashboard',
     basePath: '/parent',
     accent: '#8b5cf6',
-    navItems: [
-      { label: 'Dashboard', path: '/parent/dashboard', icon: ICONS.dashboard },
-      { label: 'Approvals', path: '/parent/approvals', icon: ICONS.approvals },
-      { label: 'Notifications', path: '/parent/notifications', icon: ICONS.notifications },
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/parent/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('leave-information', 'Leave Information', ICONS.leaves, [{ label: 'Leave Requests & Status', path: '/parent/approvals', icon: ICONS.approvals, matchPaths: ['/parent/leaves'] }]),
+      group('academic-calendar', 'Academic Calendar', ICONS.calendar, [{ label: 'Academic Holidays', path: '/parent/holidays', icon: ICONS.calendar }]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/parent/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/parent/profile', icon: ICONS.profile }]),
     ],
   },
   [UserRole.WARDEN]: {
@@ -105,13 +135,31 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
     dashboardPath: '/warden/dashboard',
     basePath: '/warden',
     accent: '#0ea5e9',
-    navItems: [
-      { label: 'Dashboard', path: '/warden/dashboard', icon: ICONS.dashboard },
-      { label: 'Approvals', path: '/warden/approvals', icon: ICONS.approvals },
-      { label: 'All Leaves', path: '/warden/leaves', icon: ICONS.leaves },
-      { label: 'Reports', path: '/warden/reports', icon: ICONS.reports },
-      { label: 'Notifications', path: '/warden/notifications', icon: ICONS.notifications },
-      { label: 'Profile', path: '/warden/profile', icon: ICONS.profile },
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/warden/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('student-management', 'Student Management', ICONS.students, [
+        { label: 'All Students', path: '/admin/students', icon: ICONS.students },
+        { label: 'Applications & Approvals', path: '/admin/applications', icon: ICONS.applications },
+        { label: 'Registration Forms', path: '/admin/registration-forms', icon: ICONS.registrationForms },
+        { label: 'Parents / Guardians', path: '/admin/parents', icon: ICONS.parents },
+      ]),
+      group('hostel-management', 'Hostel Management', ICONS.hostels, [
+        { label: 'All Hostels', path: '/admin/hostels', icon: ICONS.hostels },
+        { label: 'Rooms & Bed Capacity', path: '/admin/rooms', icon: ICONS.rooms },
+      ]),
+      group('leave-management', 'Leave Management', ICONS.leaves, [
+        { label: 'Pending Leave Requests', path: '/warden/approvals', icon: ICONS.approvals },
+        { label: 'All Leaves', path: '/warden/leaves', icon: ICONS.leaves },
+      ]),
+      group('monitoring', 'Monitoring', ICONS.presence, [
+        { label: 'Student Hostel Presence', path: '/warden/presence', icon: ICONS.presence },
+      ]),
+      group('academic-calendar', 'Academic Calendar', ICONS.calendar, [{ label: 'Academic Holidays', path: '/warden/holidays', icon: ICONS.calendar }]),
+      group('reports', 'Reports & Insights', ICONS.reports, [
+        { label: 'Reports', path: '/warden/reports', icon: ICONS.reports },
+      ]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/warden/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/warden/profile', icon: ICONS.profile }]),
     ],
   },
 
@@ -120,6 +168,7 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
     dashboardPath: '/chief-warden/dashboard',
     basePath: '/chief-warden',
     accent: '#0891b2',
+<<<<<<< HEAD
     navItems: [
       { label: 'Dashboard',      path: '/chief-warden/dashboard', icon: ICONS.dashboard },
       { label: 'Approvals',      path: '/chief-warden/approvals', icon: ICONS.approvals },
@@ -159,6 +208,35 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
       { label: 'Reports', path: '/vc/reports', icon: ICONS.reports },
       { label: 'Notifications', path: '/vc/notifications', icon: ICONS.notifications },
       { label: 'Profile', path: '/vc/profile', icon: ICONS.profile },
+=======
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/chief-warden/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('student-management', 'Student Management', ICONS.students, [
+        { label: 'All Students', path: '/admin/students', icon: ICONS.students },
+        { label: 'Applications & Approvals', path: '/admin/applications', icon: ICONS.applications },
+        { label: 'Registration Forms', path: '/admin/registration-forms', icon: ICONS.registrationForms },
+        { label: 'Import Students', path: '/admin/students/import', icon: ICONS.scan },
+        { label: 'Parents / Guardians', path: '/admin/parents', icon: ICONS.parents },
+        { label: 'Academic Holidays', path: '/chief-warden/holidays', icon: ICONS.calendar },
+      ]),
+      group('hostel-management', 'Hostel Management', ICONS.hostels, [
+        { label: 'Manage Hostels', path: '/chief-warden/manage', icon: ICONS.hostelManage },
+        { label: 'All Hostels', path: '/admin/hostels', icon: ICONS.hostels },
+        { label: 'Rooms & Bed Capacity', path: '/admin/rooms', icon: ICONS.rooms },
+      ]),
+      group('leave-management', 'Leave Management', ICONS.leaves, [
+        { label: 'Pending Approvals', path: '/chief-warden/approvals', icon: ICONS.approvals },
+        { label: 'All Leaves', path: '/chief-warden/leaves', icon: ICONS.leaves },
+      ]),
+      group('monitoring', 'Monitoring', ICONS.presence, [
+        { label: 'Student Hostel Presence', path: '/chief-warden/presence', icon: ICONS.presence },
+      ]),
+      group('reports', 'Reports & Insights', ICONS.reports, [
+        { label: 'Reports', path: '/chief-warden/reports', icon: ICONS.reports },
+      ]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/chief-warden/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/chief-warden/profile', icon: ICONS.profile }]),
+>>>>>>> fdef8baf6708e80e0128dba7be62959ac4d028be
     ],
   },
 
@@ -167,12 +245,11 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
     dashboardPath: '/guard/dashboard',
     basePath: '/guard',
     accent: '#dc2626',
-    navItems: [
-      { label: 'Dashboard', path: '/guard/dashboard', icon: ICONS.dashboard },
-      { label: 'Scan QR', path: '/guard/scan', icon: ICONS.scan },
-      { label: 'Gate Log', path: '/guard/log', icon: ICONS.gateLog },
-      { label: 'Notifications', path: '/guard/notifications', icon: ICONS.notifications },
-      { label: 'Profile', path: '/guard/profile', icon: ICONS.profile },
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/guard/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('gate-operations', 'Gate Operations', ICONS.scan, [{ label: 'Scan QR', path: '/guard/scan', icon: ICONS.scan }, { label: 'Gate Log', path: '/guard/log', icon: ICONS.gateLog }]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/guard/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/guard/profile', icon: ICONS.profile }]),
     ],
   },
 
@@ -181,19 +258,61 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
     dashboardPath: '/admin/dashboard',
     basePath: '/admin',
     accent: '#4f46e5',
-    navItems: [
-      { label: 'Dashboard', path: '/admin/dashboard', icon: ICONS.dashboard },
-      { label: 'Students', path: '/admin/students', icon: ICONS.students },
-      { label: 'Parents', path: '/admin/parents', icon: ICONS.parents },
-      { label: 'Departments', path: '/admin/departments', icon: ICONS.departments },
-      { label: 'Courses', path: '/admin/courses', icon: ICONS.courses },
-      { label: 'Hostels', path: '/admin/hostels', icon: ICONS.hostels },
-      { label: 'Rooms', path: '/admin/rooms', icon: ICONS.rooms },
-      { label: 'Staff', path: '/admin/staff', icon: ICONS.staff },
-      { label: 'All Leaves', path: '/admin/leaves', icon: ICONS.leaves },
-      { label: 'Reports', path: '/admin/reports', icon: ICONS.reports },
-      { label: 'Audit Logs', path: '/admin/audit-logs', icon: ICONS.auditLogs },
-      { label: 'Notifications', path: '/admin/notifications', icon: ICONS.notifications },
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/admin/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('student-management', 'Student Management', ICONS.students, [
+        { label: 'All Students', path: '/admin/students', icon: ICONS.students },
+        { label: 'Applications & Approvals', path: '/admin/applications', icon: ICONS.applications },
+        { label: 'Registration Forms', path: '/admin/registration-forms', icon: ICONS.registrationForms },
+        { label: 'Import Students', path: '/admin/students/import', icon: ICONS.scan },
+        { label: 'Parents / Guardians', path: '/admin/parents', icon: ICONS.parents },
+      ]),
+      group('hostel-management', 'Hostel Management', ICONS.hostels, [
+        { label: 'All Hostels', path: '/admin/hostels', icon: ICONS.hostels },
+        { label: 'Rooms & Bed Capacity', path: '/admin/rooms', icon: ICONS.rooms },
+      ]),
+      group('academic-setup', 'Academic Setup', ICONS.departments, [{ label: 'Departments', path: '/admin/departments', icon: ICONS.departments }, { label: 'Courses', path: '/admin/courses', icon: ICONS.courses }]),
+      group('leave-management', 'Leave Management', ICONS.leaves, [{ label: 'All Leaves', path: '/admin/leaves', icon: ICONS.leaves }]),
+      group('staff-management', 'Staff Management', ICONS.staff, [{ label: 'Staff Directory', path: '/admin/staff', icon: ICONS.staff }]),
+      group('monitoring', 'Monitoring', ICONS.presence, [
+        { label: 'Student Hostel Presence', path: '/admin/presence', icon: ICONS.presence },
+      ]),
+      group('reports', 'Reports & Insights', ICONS.reports, [
+        { label: 'Reports', path: '/admin/reports', icon: ICONS.reports },
+      ]),
+      group('system', 'System', ICONS.auditLogs, [{ label: 'Audit Logs', path: '/admin/audit-logs', icon: ICONS.auditLogs }, { label: 'Notifications', path: '/admin/notifications', icon: ICONS.notifications }, { label: 'Profile', path: '/admin/profile', icon: ICONS.profile }]),
+    ],
+  },
+
+  [UserRole.DIRECTOR]: {
+    label: 'Director',
+    dashboardPath: '/director/dashboard',
+    basePath: '/director',
+    accent: '#7c3aed',
+    navGroups: [
+      group('overview', 'Overview', ICONS.dashboard, [{ label: 'Dashboard', path: '/director/dashboard', icon: ICONS.dashboard, end: true }]),
+      group('student-management', 'Student Management', ICONS.students, [
+        { label: 'All Students', path: '/admin/students', icon: ICONS.students },
+        { label: 'Applications & Approvals', path: '/admin/applications', icon: ICONS.applications },
+        { label: 'Registration Forms', path: '/admin/registration-forms', icon: ICONS.registrationForms },
+        { label: 'Parents / Guardians', path: '/admin/parents', icon: ICONS.parents },
+      ]),
+      group('hostel-management', 'Hostel Management', ICONS.hostels, [
+        { label: 'All Hostels', path: '/admin/hostels', icon: ICONS.hostels },
+        { label: 'Rooms & Bed Capacity', path: '/admin/rooms', icon: ICONS.rooms },
+      ]),
+      group('leave-management', 'Leave Management', ICONS.leaves, [
+        { label: 'All Leaves', path: '/director/leaves', icon: ICONS.leaves },
+        { label: 'Academic Holidays', path: '/director/holidays', icon: ICONS.calendar },
+      ]),
+      group('monitoring', 'Monitoring', ICONS.presence, [
+        { label: 'Student Hostel Presence', path: '/director/presence', icon: ICONS.presence },
+      ]),
+      group('reports', 'Reports & Insights', ICONS.reports, [
+        { label: 'Reports', path: '/director/reports', icon: ICONS.reports },
+      ]),
+      group('communication', 'Communication', ICONS.notifications, [{ label: 'Notifications', path: '/director/notifications', icon: ICONS.notifications }]),
+      group('account', 'My Account', ICONS.profile, [{ label: 'Profile', path: '/director/profile', icon: ICONS.profile }]),
     ],
   },
 };
@@ -202,7 +321,7 @@ const roleConfigs: Record<UserRole, RoleConfig> = {
  * Get the configuration for a given role.
  */
 export function getRoleConfig(role: string): RoleConfig {
-  return roleConfigs[role as UserRole] || roleConfigs[UserRole.STUDENT];
+  return roleConfigs[role as UserRole] || roleConfigs[UserRole.STUDENT]!;
 }
 
 /**
