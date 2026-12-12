@@ -10,6 +10,7 @@ import api from '@/services/api';
 import { getRoleLabel } from '@/utils/roleConfig';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
 import './ProfilePage.css';
+import { Eye, EyeOff } from "lucide-react";
 
 export function ProfilePage() {
   const { user } = useAuth();
@@ -18,7 +19,9 @@ export function ProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
-
+const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+const [showNewPassword, setShowNewPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
@@ -114,51 +117,94 @@ export function ProfilePage() {
         )}
 
         {/* Change Password */}
-        <Card variant="default" padding="lg">
-          <h3 className="profile-section__title">Change Password</h3>
-          <form className="profile-form" onSubmit={handleChangePassword}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="currentPassword">Current Password</label>
-              <input
-                id="currentPassword"
-                type="password"
-                className="form-input"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-              />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="newPassword">New Password</label>
-              <input
-                id="newPassword"
-                type="password"
-                className="form-input"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                minLength={8}
-                autoComplete="new-password"
-              />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="confirmPassword">Confirm New Password</label>
-              <input
-                id="confirmPassword"
-                type="password"
-                className="form-input"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-              />
-            </div>
-            <button type="submit" className="btn btn--primary" disabled={saving}>
-              {saving ? 'Saving…' : 'Update Password'}
-            </button>
-          </form>
-        </Card>
+       
+
+<Card variant="default" padding="lg">
+  <h3 className="profile-section__title">Change Password</h3>
+  <form className="profile-form" onSubmit={handleChangePassword}>
+    
+    <div className="form-group">
+      <label className="form-label" htmlFor="currentPassword">
+        Current Password
+      </label>
+      <div className="password-input-wrapper">
+        <input
+          id="currentPassword"
+          type={showCurrentPassword ? "text" : "password"}
+          className="form-input"
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          required
+          autoComplete="current-password"
+        />
+        <button
+          type="button"
+          className="password-toggle"
+          onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+          aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
+        >
+          {showCurrentPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+    </div>
+
+    <div className="form-group">
+      <label className="form-label" htmlFor="newPassword">
+        New Password
+      </label>
+      <div className="password-input-wrapper">
+        <input
+          id="newPassword"
+          type={showNewPassword ? "text" : "password"}
+          className="form-input"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          required
+          minLength={8}
+          autoComplete="new-password"
+        />
+        <button
+          type="button"
+          className="password-toggle"
+          onClick={() => setShowNewPassword(!showNewPassword)}
+          aria-label={showNewPassword ? "Hide new password" : "Show new password"}
+        >
+          {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+    </div>
+
+    <div className="form-group">
+      <label className="form-label" htmlFor="confirmPassword">
+        Confirm New Password
+      </label>
+      <div className="password-input-wrapper">
+        <input
+          id="confirmPassword"
+          type={showConfirmPassword ? "text" : "password"}
+          className="form-input"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+          autoComplete="new-password"
+        />
+        <button
+          type="button"
+          className="password-toggle"
+          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+          aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+        >
+          {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" className="btn btn--primary" disabled={saving}>
+      {saving ? "Saving…" : "Update Password"}
+    </button>
+  </form>
+</Card>
+
       </div>
     </div>
   );
