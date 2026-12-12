@@ -30,5 +30,8 @@
     "npm": ">=9.0.0"
   },
   "author": "Hostel Leave Management Team",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "lucide-react": "^1.91.0"
+  }
 }
